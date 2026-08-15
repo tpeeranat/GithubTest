@@ -13,7 +13,9 @@
 //  4. Press "Run" — the game appears in the live preview.
 //
 //  HOW TO PLAY:
-//  - Swipe on the board (up / down / left / right) to steer the snake.
+//  - Swipe on the board (up / down / left / right) to steer the snake,
+//    or use the ARROW KEYS (or W/A/S/D) on a keyboard.
+//  - Press SPACE to start or restart the game.
 //  - Eat apples 🍎 to grow bigger and bigger (+1 point each).
 //
 //  CHALLENGES:
@@ -266,11 +268,12 @@ struct SnakeGameView: View {
                                  contentMode: .fit)
                     .padding(.horizontal)
 
-                Text("Swipe on the board to steer")
+                Text("Swipe on the board or use arrow keys to steer")
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.6))
             }
             .padding()
+            .background(KeyboardControls(game: game))
 
             if game.state == .ready {
                 OverlayCard(
@@ -373,6 +376,37 @@ struct BoardView: View {
     }
 }
 
+// Invisible buttons that give the game keyboard controls:
+// arrow keys or W/A/S/D to steer.
+struct KeyboardControls: View {
+    let game: SnakeViewModel
+
+    var body: some View {
+        Group {
+            Button("Up") { game.turn(.up) }
+                .keyboardShortcut(.upArrow, modifiers: [])
+            Button("Down") { game.turn(.down) }
+                .keyboardShortcut(.downArrow, modifiers: [])
+            Button("Left") { game.turn(.left) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+            Button("Right") { game.turn(.right) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+
+            Button("W") { game.turn(.up) }
+                .keyboardShortcut("w", modifiers: [])
+            Button("S") { game.turn(.down) }
+                .keyboardShortcut("s", modifiers: [])
+            Button("A") { game.turn(.left) }
+                .keyboardShortcut("a", modifiers: [])
+            Button("D") { game.turn(.right) }
+                .keyboardShortcut("d", modifiers: [])
+        }
+        .opacity(0)
+        .frame(width: 0, height: 0)
+        .accessibilityHidden(true)
+    }
+}
+
 struct ScorePill: View {
     let label: String
     let value: String
@@ -420,7 +454,12 @@ struct OverlayCard: View {
                         .background(.green, in: Capsule())
                         .foregroundStyle(.white)
                 }
+                .keyboardShortcut(.space, modifiers: [])
                 .padding(.top, 6)
+
+                Text("(or press Space)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             .padding(30)
             .background(.white, in: RoundedRectangle(cornerRadius: 24))

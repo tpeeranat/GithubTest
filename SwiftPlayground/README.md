@@ -37,7 +37,7 @@ Each game is a single self-contained file. Use **one game per playground** — c
 
 ## Snake — how to play
 
-- Swipe on the board (up / down / left / right) to steer the snake.
+- Swipe on the board (up / down / left / right) to steer the snake — or use the **arrow keys** (or **W/A/S/D**) on a keyboard, and **Space** to start/restart.
 - Eat apples 🍎 to grow bigger and bigger: **+1 point** each.
 - Grab the golden star ⭐️ for **+5 points** — but it vanishes if you're slow!
 
