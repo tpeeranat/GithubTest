@@ -27,6 +27,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 // MARK: - Root View
 // The playground's own MyApp file provides the @main entry point
@@ -273,7 +274,7 @@ struct SnakeGameView: View {
                     .foregroundStyle(.white.opacity(0.6))
             }
             .padding()
-            .background(KeyboardControls(game: game))
+            .background(KeyCatcher { key in handleKey(key) })
 
             if game.state == .ready {
                 OverlayCard(
@@ -292,6 +293,25 @@ struct SnakeGameView: View {
                     action: { game.start() }
                 )
             }
+        }
+    }
+
+    private func handleKey(_ key: UIKeyboardHIDUsage) {
+        switch key {
+        case .keyboardUpArrow, .keyboardW:
+            game.turn(.up)
+        case .keyboardDownArrow, .keyboardS:
+            game.turn(.down)
+        case .keyboardLeftArrow, .keyboardA:
+            game.turn(.left)
+        case .keyboardRightArrow, .keyboardD:
+            game.turn(.right)
+        case .keyboardSpacebar, .keyboardReturnOrEnter:
+            if game.state != .playing {
+                game.start()
+            }
+        default:
+            break
         }
     }
 }
@@ -376,34 +396,52 @@ struct BoardView: View {
     }
 }
 
-// Invisible buttons that give the game keyboard controls:
-// arrow keys or W/A/S/D to steer.
-struct KeyboardControls: View {
-    let game: SnakeViewModel
+// An invisible UIKit view that listens for physical key presses
+// (Bluetooth / Smart / Magic keyboards) and reports them to the game.
+// It grabs keyboard focus itself, so no tapping or setup is needed.
+struct KeyCatcher: UIViewRepresentable {
+    let onKey: (UIKeyboardHIDUsage) -> Void
 
-    var body: some View {
-        Group {
-            Button("Up") { game.turn(.up) }
-                .keyboardShortcut(.upArrow, modifiers: [])
-            Button("Down") { game.turn(.down) }
-                .keyboardShortcut(.downArrow, modifiers: [])
-            Button("Left") { game.turn(.left) }
-                .keyboardShortcut(.leftArrow, modifiers: [])
-            Button("Right") { game.turn(.right) }
-                .keyboardShortcut(.rightArrow, modifiers: [])
+    func makeUIView(context: Context) -> KeyCatcherView {
+        let view = KeyCatcherView()
+        view.onKey = onKey
+        return view
+    }
 
-            Button("W") { game.turn(.up) }
-                .keyboardShortcut("w", modifiers: [])
-            Button("S") { game.turn(.down) }
-                .keyboardShortcut("s", modifiers: [])
-            Button("A") { game.turn(.left) }
-                .keyboardShortcut("a", modifiers: [])
-            Button("D") { game.turn(.right) }
-                .keyboardShortcut("d", modifiers: [])
+    func updateUIView(_ view: KeyCatcherView, context: Context) {
+        // Re-claim keyboard focus whenever the game state changes,
+        // in case something else took it (e.g. after Game Over).
+        DispatchQueue.main.async {
+            if view.window != nil && !view.isFirstResponder {
+                view.becomeFirstResponder()
+            }
         }
-        .opacity(0)
-        .frame(width: 0, height: 0)
-        .accessibilityHidden(true)
+    }
+
+    final class KeyCatcherView: UIView {
+        var onKey: ((UIKeyboardHIDUsage) -> Void)?
+
+        override var canBecomeFirstResponder: Bool { true }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            DispatchQueue.main.async { [weak self] in
+                self?.becomeFirstResponder()
+            }
+        }
+
+        override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
+            var handled = false
+            for press in presses {
+                if let keyCode = press.key?.keyCode {
+                    onKey?(keyCode)
+                    handled = true
+                }
+            }
+            if !handled {
+                super.pressesBegan(presses, with: event)
+            }
+        }
     }
 }
 
@@ -454,7 +492,6 @@ struct OverlayCard: View {
                         .background(.green, in: Capsule())
                         .foregroundStyle(.white)
                 }
-                .keyboardShortcut(.space, modifiers: [])
                 .padding(.top, 6)
 
                 Text("(or press Space)")
