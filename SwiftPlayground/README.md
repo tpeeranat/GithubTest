@@ -24,7 +24,7 @@ A complete, copy-paste-ready SwiftUI card game for the **Swift Playgrounds** app
 - Tap two cards to flip them.
 - Matching emojis stay face up: **+2 points**.
 - A miss flips both cards back down: **−1 point**.
-- Match all 8 pairs to win — try to do it in as few moves as possible!
+- Match all 15 pairs (30 cards) to win — try to do it in as few moves as possible!
 
 ## Ideas to extend it
 

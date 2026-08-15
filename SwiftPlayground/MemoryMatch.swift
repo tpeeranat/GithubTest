@@ -47,7 +47,7 @@ final class GameViewModel: ObservableObject {
     private let emojiPool = ["🐶", "🐱", "🦊", "🐼", "🦁", "🐸", "🐵", "🦄",
                              "🐙", "🦋", "🐢", "🐳", "🦖", "🐝", "🦉", "🐠"]
     private var indexOfFaceUpCard: Int?
-    private let pairCount = 8
+    private let pairCount = 15   // 15 pairs = 30 cards
 
     init() {
         newGame()
@@ -114,7 +114,7 @@ final class GameViewModel: ObservableObject {
 struct GameView: View {
     @StateObject private var game = GameViewModel()
 
-    private let columns = [GridItem(.adaptive(minimum: 70), spacing: 12)]
+    private let columns = [GridItem(.adaptive(minimum: 55), spacing: 10)]
 
     var body: some View {
         ZStack {
@@ -133,18 +133,20 @@ struct GameView: View {
                     StatBadge(label: "Score", value: "\(game.score)")
                 }
 
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(game.cards) { card in
-                        CardView(card: card)
-                            .aspectRatio(2/3, contentMode: .fit)
-                            .onTapGesture {
-                                withAnimation(.easeInOut(duration: 0.3)) {
-                                    game.choose(card)
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(game.cards) { card in
+                            CardView(card: card)
+                                .aspectRatio(2/3, contentMode: .fit)
+                                .onTapGesture {
+                                    withAnimation(.easeInOut(duration: 0.3)) {
+                                        game.choose(card)
+                                    }
                                 }
-                            }
+                        }
                     }
+                    .padding(.horizontal)
                 }
-                .padding(.horizontal)
 
                 Button {
                     withAnimation {
@@ -202,7 +204,7 @@ struct CardView: View {
                 shape.fill(.white)
                 shape.strokeBorder(.orange, lineWidth: 3)
                 Text(card.emoji)
-                    .font(.system(size: 36))
+                    .font(.system(size: 30))
             } else {
                 shape.fill(
                     LinearGradient(colors: [.orange, .pink],
