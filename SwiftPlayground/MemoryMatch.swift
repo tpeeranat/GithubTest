@@ -6,9 +6,10 @@
 //  HOW TO USE IN SWIFT PLAYGROUNDS (iPad or Mac):
 //  1. Open the Swift Playgrounds app.
 //  2. Tap "App" under "Get a Playground" to create a new App playground.
-//  3. Open the new playground, select ALL the code in the main file,
-//     delete it, then paste this entire file in its place.
-//  4. Press "Run" — the game appears in the live preview.
+//  3. Open the file named "ContentView" in the new playground.
+//  4. Select ALL the code in ContentView, delete it, and paste this
+//     entire file in its place. Do NOT touch the "MyApp" file.
+//  5. Press "Run" — the game appears in the live preview.
 //
 //  HOW TO PLAY:
 //  - Tap two cards to flip them over.
@@ -18,14 +19,13 @@
 
 import SwiftUI
 
-// MARK: - App Entry Point
+// MARK: - Root View
+// This replaces the template's ContentView. The playground's own MyApp
+// file provides the @main entry point and launches this view.
 
-@main
-struct MemoryMatchApp: App {
-    var body: some Scene {
-        WindowGroup {
-            GameView()
-        }
+struct ContentView: View {
+    var body: some View {
+        GameView()
     }
 }
 

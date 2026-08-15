@@ -12,12 +12,12 @@ A complete, copy-paste-ready SwiftUI card game for the **Swift Playgrounds** app
 
 1. Open the **Swift Playgrounds** app on your iPad or Mac.
 2. On the home screen, tap **App** (under *Get a Playground*) to create a new **App playground**.
-3. Open the new playground and open its main code file (usually `MyApp` / `ContentView`).
-4. **Select all the existing code and delete it.** If the playground has two files (`MyApp.swift` and `ContentView.swift`), delete the contents of both and paste everything into just one of them, leaving the other empty (or delete the extra file).
-5. Copy the entire contents of `MemoryMatch.swift` and paste it in.
+3. The new playground has two files: `MyApp` and `ContentView`. **Leave `MyApp` alone.**
+4. Open `ContentView`, select all the code in it, and delete it.
+5. Copy the entire contents of `MemoryMatch.swift` and paste it into the now-empty `ContentView`.
 6. Press **Run** ▶ — the game appears in the live preview.
 
-> **Note:** The file includes its own `@main` app entry point, which is why you must remove the template's existing `@main` struct first — otherwise you'll get a "'main' attribute can only apply to one type" error.
+> **Note:** This file defines a `ContentView` that the template's `MyApp` launches automatically, so no other changes are needed. If you see the error *"'main' attribute can only apply to one type in a module"*, it means an older copy of the game (one that had its own `@main` struct) is still pasted somewhere — replace it with this version.
 
 ## How to play
 
