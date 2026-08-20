@@ -23,11 +23,9 @@ struct RootView: View {
             switch game.screen {
             case .title:
                 TitleView()
-            case .map:
-                MapView()
-            case .battle:
-                if let engine = game.battle {
-                    BattleView(engine: engine)
+            case .arena:
+                if let engine = game.world {
+                    ArenaView(engine: engine)
                 }
             case .victory:
                 VictoryView()

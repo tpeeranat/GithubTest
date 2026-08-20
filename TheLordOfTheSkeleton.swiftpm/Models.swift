@@ -153,48 +153,5 @@ func fusedWeapon(from a: Weapon, and b: Weapon) -> Weapon {
     }
 }
 
-// MARK: - The map
-
-enum Tile: Equatable {
-    case grass
-    case tree
-    case village
-    case blacksmith
-    case enemy(EnemyKind)
-
-    var isWalkable: Bool {
-        if case .tree = self { return false }
-        return true
-    }
-}
-
-// The Forest of Millforge, 8x8.
-//   V = village   B = blacksmith   T = tree
-//   w = skeleton warrior   b = skeleton brute   L = Skeleton Lord (BOSS)
-//   . = grass
-let forestLayout: [String] = [
-    "VB.Tw..T",
-    "....b...",
-    "T.w.T.w.",
-    "..T....b",
-    "w..bT...",
-    ".T...wT.",
-    ".bT.w...",
-    "T..w..bL",
-]
-
-func buildForestMap() -> [[Tile]] {
-    forestLayout.map { row in
-        row.map { ch -> Tile in
-            switch ch {
-            case "V": return .village
-            case "B": return .blacksmith
-            case "T": return .tree
-            case "w": return .enemy(.warrior)
-            case "b": return .enemy(.brute)
-            case "L": return .enemy(.lord)
-            default: return .grass
-            }
-        }
-    }
-}
+// (The world layout — village, blacksmith, enemy camps, trees — lives in
+// WorldEngine.swift, since the arena is a real-time continuous world now.)

@@ -1,218 +1,6 @@
 import SwiftUI
 
-struct MapView: View {
-    @EnvironmentObject var game: GameState
-
-    var body: some View {
-        VStack(spacing: 12) {
-            HeroHUD()
-
-            Text(game.mapMessage)
-                .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                .foregroundColor(Theme.gold)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .frame(minHeight: 36)
-                .padding(.horizontal)
-
-            ForestGrid()
-
-            HStack(alignment: .center, spacing: 24) {
-                DPad()
-
-                VStack(spacing: 10) {
-                    Button {
-                        game.activePlace = .inventory
-                    } label: {
-                        Label("Inventory", systemImage: "bag.fill")
-                            .font(.system(.body, design: .rounded).weight(.bold))
-                            .padding(.vertical, 10)
-                            .padding(.horizontal, 16)
-                            .background(Theme.panel)
-                            .clipShape(Capsule())
-                    }
-                    .tint(Theme.purpleGlow)
-
-                    legend
-                }
-            }
-            .padding(.bottom, 8)
-        }
-        .padding(.top, 8)
-        .sheet(item: $game.activePlace) { place in
-            switch place {
-            case .village: VillageView()
-            case .blacksmith: BlacksmithView()
-            case .inventory: InventoryView()
-            }
-        }
-    }
-
-    private var legend: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text("🏘️ Village (heal)   ⚒️ Blacksmith")
-            Text("💀 Warrior   ☠️ Brute   😈 BOSS")
-        }
-        .font(.system(.caption2, design: .rounded))
-        .foregroundColor(.white.opacity(0.55))
-    }
-}
-
-// MARK: - HUD
-
-struct HeroHUD: View {
-    @EnvironmentObject var game: GameState
-
-    var body: some View {
-        VStack(spacing: 8) {
-            HStack(spacing: 12) {
-                Text(game.hero.emoji).font(.system(size: 38))
-
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack {
-                        Text("\(game.hero.name)  •  Lv.\(game.level)")
-                            .font(.system(.headline, design: .rounded).weight(.heavy))
-                            .foregroundColor(.white)
-                        Spacer()
-                        Text("🪙 \(game.coins)")
-                            .font(.system(.headline, design: .rounded).weight(.bold))
-                            .foregroundColor(Theme.gold)
-                    }
-                    HPBar(current: game.hp, max: game.maxHP)
-                }
-            }
-
-            HStack {
-                Text("⚔️ \(game.attackPower)")
-                Text("🛡 \(game.defense)")
-                if let weapon = game.equippedWeapon {
-                    Text("\(weapon.emoji) \(weapon.name) +\(weapon.bonus)")
-                        .foregroundColor(Theme.gold)
-                } else {
-                    Text("No weapon — defeat skeletons to find one!")
-                        .foregroundColor(.white.opacity(0.5))
-                }
-                Spacer()
-                Text("XP \(game.xp)/\(game.xpToNextLevel)")
-                    .foregroundColor(Theme.purpleGlow)
-            }
-            .font(.system(.footnote, design: .rounded).weight(.semibold))
-            .foregroundColor(.white.opacity(0.85))
-        }
-        .panel()
-        .padding(.horizontal)
-        .frame(maxWidth: 640)
-    }
-}
-
-// MARK: - The forest grid
-
-struct ForestGrid: View {
-    @EnvironmentObject var game: GameState
-
-    var body: some View {
-        GeometryReader { geo in
-            let rows = game.map.count
-            let cols = game.map.first?.count ?? 1
-            let cell = min(geo.size.width / CGFloat(cols),
-                           geo.size.height / CGFloat(rows))
-
-            VStack(spacing: 2) {
-                ForEach(0..<rows, id: \.self) { r in
-                    HStack(spacing: 2) {
-                        ForEach(0..<cols, id: \.self) { c in
-                            TileView(
-                                tile: game.map[r][c],
-                                hasHero: game.heroRow == r && game.heroCol == c,
-                                heroEmoji: game.hero.emoji,
-                                size: cell - 2
-                            )
-                        }
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 420, maxHeight: 420)
-        .padding(.horizontal)
-    }
-}
-
-struct TileView: View {
-    let tile: Tile
-    let hasHero: Bool
-    let heroEmoji: String
-    let size: CGFloat
-
-    var emoji: String {
-        if hasHero { return heroEmoji }
-        switch tile {
-        case .grass: return ""
-        case .tree: return "🌲"
-        case .village: return "🏘️"
-        case .blacksmith: return "⚒️"
-        case .enemy(let kind): return kind.emoji
-        }
-    }
-
-    var fill: Color {
-        if hasHero { return Theme.purpleGlow.opacity(0.45) }
-        switch tile {
-        case .tree: return Color.black.opacity(0.45)
-        case .village, .blacksmith: return Theme.gold.opacity(0.15)
-        case .enemy: return Theme.hpRed.opacity(0.18)
-        case .grass: return Color.white.opacity(0.05)
-        }
-    }
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: size * 0.2)
-            .fill(fill)
-            .overlay(
-                Text(emoji)
-                    .font(.system(size: size * 0.62))
-                    .minimumScaleFactor(0.5)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: size * 0.2)
-                    .stroke(hasHero ? Theme.gold : Color.white.opacity(0.06),
-                            lineWidth: hasHero ? 2 : 1)
-            )
-            .frame(width: size, height: size)
-    }
-}
-
-// MARK: - D-pad
-
-struct DPad: View {
-    @EnvironmentObject var game: GameState
-
-    var body: some View {
-        VStack(spacing: 6) {
-            arrow("arrowtriangle.up.fill") { game.move(dRow: -1, dCol: 0) }
-            HStack(spacing: 6) {
-                arrow("arrowtriangle.left.fill") { game.move(dRow: 0, dCol: -1) }
-                Circle().fill(Theme.panel).frame(width: 52, height: 52)
-                arrow("arrowtriangle.right.fill") { game.move(dRow: 0, dCol: 1) }
-            }
-            arrow("arrowtriangle.down.fill") { game.move(dRow: 1, dCol: 0) }
-        }
-    }
-
-    private func arrow(_ symbol: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 24, weight: .black))
-                .foregroundColor(.white)
-                .frame(width: 52, height: 52)
-                .background(Theme.purpleGlow.opacity(0.35))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-        }
-    }
-}
-
-// MARK: - The Millforge Village (safe zone)
+// MARK: - The Millforge Village shop (the zone itself heals you)
 
 struct VillageView: View {
     @EnvironmentObject var game: GameState
@@ -226,23 +14,21 @@ struct VillageView: View {
                 Text("The Millforge Village")
                     .font(.system(.title, design: .serif).weight(.black))
                     .foregroundColor(.white)
-                Text("A safe zone. No skeleton dares enter.")
+                Text("A safe zone — skeletons can't enter,\nand you heal while you stand inside!")
                     .font(.system(.subheadline, design: .rounded))
                     .foregroundColor(.white.opacity(0.6))
+                    .multilineTextAlignment(.center)
 
                 Text("🪙 \(game.coins) coins")
                     .font(.system(.title3, design: .rounded).weight(.bold))
                     .foregroundColor(Theme.gold)
 
                 VStack(spacing: 12) {
-                    shopButton("😴  Rest at the inn (FREE — full heal)") {
-                        game.restAtVillage()
-                    }
                     shopButton("🧪  Buy Health Potion (+50 HP) — 10 🪙",
                                disabled: game.coins < 10) {
                         game.buyHealthPotion()
                     }
-                    shopButton("💪  Buy Strength Potion (+15 ATK) — 15 🪙",
+                    shopButton("💪  Buy Strength Potion (+15 ATK, 30s) — 15 🪙",
                                disabled: game.coins < 15) {
                         game.buyStrengthPotion()
                     }
@@ -253,7 +39,7 @@ struct VillageView: View {
                     .font(.system(.footnote, design: .rounded))
                     .foregroundColor(.white.opacity(0.7))
 
-                Button("Back to the forest ➡️") { dismiss() }
+                Button("Back to the hunt ➡️") { dismiss() }
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .tint(Theme.purpleGlow)
                     .padding(.top, 8)
@@ -268,7 +54,7 @@ struct VillageView: View {
             Text(title)
                 .font(.system(.body, design: .rounded).weight(.semibold))
                 .foregroundColor(.white)
-                .frame(maxWidth: 420)
+                .frame(maxWidth: 440)
                 .padding(.vertical, 12)
                 .background(disabled ? Color.gray.opacity(0.2) : Theme.purpleGlow.opacity(0.3))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -277,7 +63,7 @@ struct VillageView: View {
     }
 }
 
-// MARK: - The Blacksmith (fuse weapons)
+// MARK: - The Blacksmith (fuse two weapons into one)
 
 struct BlacksmithView: View {
     @EnvironmentObject var game: GameState
@@ -338,7 +124,7 @@ struct BlacksmithView: View {
                     .disabled(!canFuse)
                 }
 
-                Button("Back to the forest ➡️") { dismiss() }
+                Button("Back to the hunt ➡️") { dismiss() }
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .tint(Theme.purpleGlow)
             }
